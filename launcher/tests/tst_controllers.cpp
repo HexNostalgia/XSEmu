@@ -1158,9 +1158,9 @@ void TestControllers::nvidiaRunnerPrecachesRecordedPipelines()
     QCOMPARE(run.total, 1996);
     const auto tokens = spec->tokens(game.folder, QDir(game.folder).filePath(game.exe), game.titleId(), QStringLiteral("lockhart"), 0);
     const auto env = spec->processEnvironment(tokens, {});
-    QCOMPARE(env.value(QStringLiteral("VICTORY_PIPELINE_BOOK")), QStringLiteral("1"));
-    QCOMPARE(env.value(QStringLiteral("VICTORY_HOST_WAVE")), QStringLiteral("32"));
-    QCOMPARE(QDir::fromNativeSeparators(env.value(QStringLiteral("VICTORY_HOME"))), spec->dataDir());
+    QCOMPARE(env.value(QStringLiteral("DARNER_PIPELINE_BOOK")), QStringLiteral("1"));
+    QCOMPARE(env.value(QStringLiteral("DARNER_HOST_WAVE")), QStringLiteral("32"));
+    QCOMPARE(QDir::fromNativeSeparators(env.value(QStringLiteral("DARNER_HOME"))), spec->dataDir());
 }
 
 void TestControllers::busyMarkerBlocksPlayAndWarmup()

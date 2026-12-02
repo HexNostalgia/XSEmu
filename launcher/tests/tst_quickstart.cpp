@@ -122,7 +122,7 @@ void TestQuickStart::installOnlyAfterConfirmationAndSaveOnlyToChosenGame()
     QTRY_VERIFY(runner(page, nvidia)->isChecked());
     const auto badges = runner(page, nvidia)->parentWidget()->findChildren<Badge*>();
     for (const QString& text : {QStringLiteral("Recommended for your GPU"), QStringLiteral("NVIDIA RTX"),
-                               QStringLiteral("Precaching supported · victory.exe warm"), QStringLiteral("Not installed")}) {
+                               QStringLiteral("Precaching supported · darner.exe warm"), QStringLiteral("Not installed")}) {
         QVERIFY2(std::any_of(badges.begin(), badges.end(), [&](Badge* badge) { return badge->isVisible() && badge->text() == text; }),
                  qPrintable(text));
     }

@@ -79,7 +79,9 @@ QList<SaveTransfer::Target> SaveTransfer::targets(const AppSettings& settings, c
             return std::any_of(spec->environment.cbegin(), spec->environment.cend(),
                                [&name](const QPair<QString, QString>& entry) { return entry.first == name; });
         };
+        // Darner (formerly VIctory-NVIDIA) renamed its switches DARNER_* and kept the same layout.
         const QString dataVariable = declares(QStringLiteral("VICTORY_DATA_DIR")) ? QStringLiteral("VICTORY_DATA_DIR")
+                                     : declares(QStringLiteral("DARNER_DATA_DIR")) ? QStringLiteral("DARNER_DATA_DIR")
                                      : declares(QStringLiteral("LEONIDA_DATA_DIR")) ? QStringLiteral("LEONIDA_DATA_DIR")
                                                                                     : QString();
         const auto tokens = spec->tokens({}, {}, titleId(), QStringLiteral("lockhart"), 0);
