@@ -593,7 +593,7 @@ void TestControllers::eachRunnerTakesItsOwnGameSettings()
     const RunnerSpec::Setting* fps = setting(nv, QStringLiteral("fps"));
     QVERIFY(fps);
     QVERIFY(fps->variable.isEmpty());
-    QCOMPARE(fps->arguments, (QStringList{QStringLiteral("--set"), QStringLiteral("VICTORY_FRAME_INTERVAL_US={value}")}));
+    QCOMPARE(fps->arguments, (QStringList{QStringLiteral("--set"), QStringLiteral("DARNER_FRAME_INTERVAL_US={value}")}));
     QCOMPARE(fps->values, (QStringList{QString(), QStringLiteral("33333"), QStringLiteral("16667"), QStringLiteral("8333")})); // 30, 60 and 120 a second
     QCOMPARE(nv.settings.size(), 1);
     QVERIFY(!setting(nv, QStringLiteral("output")));
@@ -666,7 +666,7 @@ void TestControllers::eachRunnerTakesItsOwnGameSettings()
     for (const QJsonValue& a : got.value(QStringLiteral("args")).toArray())
         args << a.toString();
     QCOMPARE(args, (QStringList{QStringLiteral("play"), QDir::toNativeSeparators(QDir(game.folder).filePath(game.exe)), QStringLiteral("--series-s"),
-                                QStringLiteral("--set"), QStringLiteral("VICTORY_FRAME_INTERVAL_US=16667")}));
+                                QStringLiteral("--set"), QStringLiteral("DARNER_FRAME_INTERVAL_US=16667")}));
     QVERIFY(!got.value(QStringLiteral("env")).toObject().contains(QStringLiteral("VICTORY_OUTPUT")));
     qunsetenv("FAKE_XSEMU_RECORD");
 }

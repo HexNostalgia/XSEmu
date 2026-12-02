@@ -515,48 +515,53 @@ QList<RunnerSpec> build()
     pc.stopGraceMs = 10000;
     pc.embed = RunnerSpec::Embed::Docked;
 
+    // Darner (TrustNo1-Coder), formerly VIctory-NVIDIA: its GitHub repository was disabled by a DMCA
+    // notice and the project carries on at codeberg.org/TrustNo1-Coder/Darner, renamed. The program is
+    // darner.exe and its switches are DARNER_* (same CLI: `play <game> --series-s`, `warm`, `--set`).
+    // The id stays "victory-nvidia" so installs, saves and per-game choices made under it carry over.
     RunnerSpec nv;
     nv.id = QStringLiteral("victory-nvidia");
-    nv.name = QStringLiteral("VIctory-NVIDIA");
-    nv.repo = QStringLiteral("trustno1-coder/VIctory-NVIDIA");
+    nv.name = QStringLiteral("Darner");
+    nv.author = QStringLiteral("TrustNo1-Coder");
     nv.badge = QStringLiteral("NVIDIA RTX");
     nv.recommendFor = RunnerSpec::Vendor::Nvidia;
-    nv.recommendWhy = QStringLiteral("VIctory-NVIDIA is tuned for NVIDIA RTX GPUs");
-    nv.summary = QStringLiteral("VIctory fork for NVIDIA RTX, with DLSS and optional frame generation.");
+    nv.recommendWhy = QStringLiteral("Darner (formerly VIctory-NVIDIA) is tuned for NVIDIA RTX GPUs");
+    nv.summary = QStringLiteral("VIctory fork for NVIDIA RTX (formerly VIctory-NVIDIA), with DLSS and optional frame generation.");
     nv.licence = QStringLiteral("GPL-3.0");
     nv.note = QStringLiteral("Starts in Series S mode. DLSS needs NVIDIA's files, which this release does not include. "
                              "The runner can fetch optional graphics components itself, including the Direct3D 12 runtime on Windows 10.");
     nv.windowsOnly = true;
     nv.install = RunnerSpec::Install::ReleaseAsset;
-    nv.releaseTag = QStringLiteral("v2026.11.30.03");
-    nv.assetName = QStringLiteral("victory.exe");
-    nv.assetSha256 = QStringLiteral("d178c927334740e0b49fdd81f0c12a332c29fe41c938ac5f6dd8412fcfea3711");
+    nv.releaseTag = QStringLiteral("v2026.12.01.02");
+    nv.assetName = QStringLiteral("darner.exe");
+    nv.assetUrl = QStringLiteral("https://codeberg.org/TrustNo1-Coder/Darner/releases/download/{tag}/darner.exe");
+    nv.assetSha256 = QStringLiteral("58f8193edfbf0b34f1bf1fd49dcced1666bba9c7446907de11cfe4311b703c29");
     nv.executable = nv.assetName;
     nv.launchArgs = {QStringLiteral("play"), QStringLiteral("{gameExe}"), QStringLiteral("--series-s")};
-    nv.environment = {{QStringLiteral("VICTORY_HOME"), QStringLiteral("{runnerDir}")},
-                      {QStringLiteral("VICTORY_GAME_DIR"), QStringLiteral("{gameExeDir}")},
-                      {QStringLiteral("VICTORY_CACHE_DIR"), QStringLiteral("{runnerDir}/cache")},
-                      {QStringLiteral("VICTORY_DATA_DIR"), QStringLiteral("{runnerDir}/data")},
-                      {QStringLiteral("VICTORY_PIPELINE_BOOK"), QStringLiteral("1")},
-                      {QStringLiteral("VICTORY_HOST_WAVE"), QStringLiteral("32")}};
-    nv.clearEnvironment = {QStringLiteral("VICTORY_CONFIG"), QStringLiteral("VICTORY_KEYS")};
-    // `victory play` clears every other VICTORY_* variable it was started with, so a switch has to be
-    // an argument. Its F1 menu saves VICTORY_MENU_* choices to victory-settings.txt and reads them
+    nv.environment = {{QStringLiteral("DARNER_HOME"), QStringLiteral("{runnerDir}")},
+                      {QStringLiteral("DARNER_GAME_DIR"), QStringLiteral("{gameExeDir}")},
+                      {QStringLiteral("DARNER_CACHE_DIR"), QStringLiteral("{runnerDir}/cache")},
+                      {QStringLiteral("DARNER_DATA_DIR"), QStringLiteral("{runnerDir}/data")},
+                      {QStringLiteral("DARNER_PIPELINE_BOOK"), QStringLiteral("1")},
+                      {QStringLiteral("DARNER_HOST_WAVE"), QStringLiteral("32")}};
+    nv.clearEnvironment = {QStringLiteral("DARNER_CONFIG"), QStringLiteral("VICTORY_CONFIG"), QStringLiteral("VICTORY_KEYS")};
+    // `darner play` clears every other DARNER_* variable it was started with, so a switch has to be
+    // an argument. Its F1 menu saves DARNER_MENU_* choices to its settings file and reads them
     // over its own --fps/--dlss/--framegen flags, so only what wins over that file is offered here:
     // `--set` is applied after the saved choices (play.rs, settings()). DLSS and frame generation
     // stay in its F1 menu, which is where the file those two live in is written.
     nv.settings = {{QStringLiteral("fps"), QStringLiteral("Frame rate cap"),
-                    QStringLiteral("VICTORY_FRAME_INTERVAL_US: the rate frames begin at, over whatever the F1 menu saved. 30 is the title's own rate."),
+                    QStringLiteral("DARNER_FRAME_INTERVAL_US: the rate frames begin at, over whatever the F1 menu saved. 30 is the title's own rate."),
                     {QStringLiteral("Default (no cap)"), QStringLiteral("30"), QStringLiteral("60"), QStringLiteral("120")},
                     {QString(), QStringLiteral("33333"), QStringLiteral("16667"), QStringLiteral("8333")},
-                    {}, {QStringLiteral("--set"), QStringLiteral("VICTORY_FRAME_INTERVAL_US={value}")}}};
+                    {}, {QStringLiteral("--set"), QStringLiteral("DARNER_FRAME_INTERVAL_US={value}")}}};
     nv.cacheDir = QStringLiteral("{runnerDir}/cache");
     nv.precache = {{{QStringLiteral("warm")}, QStringLiteral("victory-warm"), false,
                     RunnerSpec::PrecacheCancel::Kill, QStringLiteral("Building pipelines"),
                     {QStringLiteral("{cacheDir}/pipelines/known-pipelines.bin")},
-                    QStringLiteral("Play once with VIctory-NVIDIA to record pipelines, then warm up.")}};
-    nv.precacheNote = QStringLiteral("Builds pipelines recorded while playing with VIctory-NVIDIA. Play once before starting a pre-cache.");
-    nv.precacheMethod = QStringLiteral("victory.exe warm");
+                    QStringLiteral("Play once with Darner to record pipelines, then warm up.")}};
+    nv.precacheNote = QStringLiteral("Builds pipelines recorded while playing with Darner. Play once before starting a pre-cache.");
+    nv.precacheMethod = QStringLiteral("darner.exe warm");
     list << nv << k << pc;
 
     RunnerSpec xv;

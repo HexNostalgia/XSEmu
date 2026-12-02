@@ -228,7 +228,7 @@ void TestRunnerState::precacheCapabilitiesMatchInCardsAndWarmupPicker()
     auto* popup = w.findChild<QWidget*>(QStringLiteral("runsWithPicker"));
     QVERIFY(popup && popup->isVisible());
     for (const auto& [id, method] : {std::pair{"xsemu", "Built-in warm-up"}, std::pair{"kelvaroq", "Shader preload"},
-                                    std::pair{"victory-nvidia", "victory.exe warm"}, std::pair{"victory-dexnom", "victory.exe warm"},
+                                    std::pair{"victory-nvidia", "darner.exe warm"}, std::pair{"victory-dexnom", "victory.exe warm"},
                                     std::pair{"victory-7900xtx", "Shaders + warm --used"}, std::pair{"coolfox", "Shaders + warm --used"},
                                     std::pair{"percyscarlett", ""}, std::pair{"xvalkyrie", ""}, std::pair{"openscarlett", ""}}) {
         const auto runnerId = QString::fromLatin1(id);

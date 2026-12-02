@@ -857,7 +857,7 @@ void TestRunners::portWatchLaunchContracts()
 {
     const QString path = QStringLiteral("C:/Games/My Dump/game_scarlett_master.exe");
     for (const auto& [id, verb, executable, precaches] :
-         {std::tuple{"victory-nvidia", "play", "victory.exe", true}, std::tuple{"xvalkyrie", "exec", "xvboot.exe", false},
+         {std::tuple{"victory-nvidia", "play", "darner.exe", true}, std::tuple{"xvalkyrie", "exec", "xvboot.exe", false},
           std::tuple{"openscarlett", "run", "openscarlett.exe", false}}) {
         const RunnerSpec* spec = Runners::find(QLatin1String(id));
         QVERIFY(spec);
@@ -874,6 +874,16 @@ void TestRunners::portWatchLaunchContracts()
         }
         QCOMPARE(RunnerSpec::expand(spec->launchArgs, tokens), args);
     }
+
+    // VIctory-NVIDIA's GitHub repository was disabled (DMCA); it carries on as Darner on Codeberg
+    const RunnerSpec* darner = Runners::find(QStringLiteral("victory-nvidia"));
+    QVERIFY(darner);
+    QVERIFY(darner->repo.isEmpty());
+    QCOMPARE(darner->author, QStringLiteral("TrustNo1-Coder"));
+    QVERIFY(darner->isPinned());
+    QCOMPARE(darner->downloadUrl(), QStringLiteral("https://codeberg.org/TrustNo1-Coder/Darner/releases/download/%1/darner.exe").arg(darner->releaseTag));
+    QCOMPARE(darner->sourceLabel(), QStringLiteral("codeberg.org/TrustNo1-Coder/Darner/releases/download/%1/darner.exe").arg(darner->releaseTag));
+    QVERIFY(darner->environment.contains({QStringLiteral("DARNER_HOME"), QStringLiteral("{runnerDir}")}));
 }
 
 void TestRunners::recommendation()
@@ -886,7 +896,7 @@ void TestRunners::recommendation()
     QCOMPARE(Runners::recommend(Runners::kVendorAmd, QStringLiteral("Radeon RX 7800 XT"), vram(16), 32 * kGb, all).runnerId, QStringLiteral("victory-dexnom"));
     const auto nv = Runners::recommend(Runners::kVendorNvidia, QStringLiteral("NVIDIA GPU (sample)"), vram(12), 32 * kGb, all);
     QCOMPARE(nv.runnerId, QStringLiteral("victory-nvidia"));
-    QVERIFY(nv.reason.contains(QStringLiteral("VIctory-NVIDIA is tuned for NVIDIA RTX")));
+    QVERIFY(nv.reason.contains(QStringLiteral("Darner (formerly VIctory-NVIDIA) is tuned for NVIDIA RTX")));
     QVERIFY(nv.reason.contains(QStringLiteral("NVIDIA GPU (sample)")));
     auto withoutVictoryNvidia = [](const QString& id) { return id != QLatin1String("victory-nvidia"); };
     QCOMPARE(Runners::recommend(Runners::kVendorNvidia, {}, vram(12), 32 * kGb, withoutVictoryNvidia).runnerId, QStringLiteral("kelvaroq"));

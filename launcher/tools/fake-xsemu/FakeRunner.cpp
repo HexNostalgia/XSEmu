@@ -89,15 +89,18 @@ QString victoryConfigError(const QString& kind)
     return {};
 }
 
-QString victoryEnvironmentError()
+// Darner (formerly VIctory-NVIDIA) reads the same switches under DARNER_*; coolfox keeps VICTORY_*.
+QString victoryEnvironmentError(const QString& prefix = QStringLiteral("VICTORY_"))
 {
     if (qEnvironmentVariableIsSet("VICTORY_KEYS"))
         return QStringLiteral("fake: VICTORY_KEYS is set");
-    if (const QString config = qEnvironmentVariable("VICTORY_CONFIG"); !config.isEmpty() && !QFileInfo::exists(config))
-        return QStringLiteral("VICTORY_CONFIG points at %1, which does not exist").arg(config);
-    for (const char* name : {"VICTORY_GAME_DIR", "VICTORY_CACHE_DIR", "VICTORY_DATA_DIR"}) {
-        if (qEnvironmentVariable(name).isEmpty())
-            return QStringLiteral("fake: %1 is not set").arg(QLatin1String(name));
+    const QString configName = prefix + QStringLiteral("CONFIG");
+    if (const QString config = qEnvironmentVariable(configName.toUtf8().constData()); !config.isEmpty() && !QFileInfo::exists(config))
+        return QStringLiteral("%1 points at %2, which does not exist").arg(configName, config);
+    for (const char* suffix : {"GAME_DIR", "CACHE_DIR", "DATA_DIR"}) {
+        const QString name = prefix + QLatin1String(suffix);
+        if (qEnvironmentVariable(name.toUtf8().constData()).isEmpty())
+            return QStringLiteral("fake: %1 is not set").arg(name);
     }
     return {};
 }
@@ -181,6 +184,8 @@ QString kind(const QString& program, QStringList& args)
         return k;
     }
     const QString base = QFileInfo(program).completeBaseName();
+    if (base == QLatin1String("darner"))
+        return QStringLiteral("victory-nvidia");
     if (base == QLatin1String("kelvaroq-engine"))
         return QStringLiteral("kelvaroq");
     if (base == QLatin1String("victory")) {
@@ -202,7 +207,7 @@ int run(const QString& kind, const QStringList& args, int argc, char** argv)
         QJsonObject env;
         const QProcessEnvironment system = QProcessEnvironment::systemEnvironment();
         for (const QString& name : system.keys()) {
-            if (name.startsWith(QLatin1String("VICTORY_")))
+            if (name.startsWith(QLatin1String("VICTORY_")) || name.startsWith(QLatin1String("DARNER_")))
                 env.insert(name, system.value(name));
         }
         QFile f(record);
@@ -212,7 +217,8 @@ int run(const QString& kind, const QStringList& args, int argc, char** argv)
                         .toJson(QJsonDocument::Compact) + '\n');
     }
     if (kind == QLatin1String("coolfox") || kind == QLatin1String("victory-nvidia")) {
-        if (const QString why = victoryEnvironmentError(); !why.isEmpty()) {
+        if (const QString why = victoryEnvironmentError(kind == QLatin1String("victory-nvidia") ? QStringLiteral("DARNER_") : QStringLiteral("VICTORY_"));
+            !why.isEmpty()) {
             std::fprintf(stderr, "Error: %s\n", why.toUtf8().constData());
             return 1;
         }
@@ -238,7 +244,8 @@ int run(const QString& kind, const QStringList& args, int argc, char** argv)
                           [] { return QStringLiteral("4210 shaders in the cache, 3 do not translate, 5 s"); });
     if ((kind == QLatin1String("victory") || kind == QLatin1String("coolfox") || kind == QLatin1String("victory-nvidia"))
         && cmd == QLatin1String("warm")) {
-        QFile book(qEnvironmentVariable("VICTORY_CACHE_DIR") + QStringLiteral("/pipelines/known-pipelines.bin"));
+        QFile book(qEnvironmentVariable(kind == QLatin1String("victory-nvidia") ? "DARNER_CACHE_DIR" : "VICTORY_CACHE_DIR")
+                   + QStringLiteral("/pipelines/known-pipelines.bin"));
         const int known = book.open(QIODevice::ReadOnly) ? int(book.readAll().count('\n')) : 0;
         if (known < 1996) {
             say(QStringLiteral("%1 pipelines known, 0 made before (last run), 0 bad; 0 to make, 16 processes").arg(known));
